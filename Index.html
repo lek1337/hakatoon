@@ -1,0 +1,2760 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vaibu - Найди своих людей</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&family=Open+Sans:wght@400;600&display=swap">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        /* Общие стили */
+        :root {
+            --primary-color: #6a1b9a;
+            --secondary-color: #03dac6;
+            --accent-color: #ff6f00;
+            --premium-color: linear-gradient(135deg, #ff6b35, #f7931e, #ffd200);
+            --text-color: #333;
+            --background-color: #f4f6f8;
+            --card-background: #fff;
+            --border-color: #ddd;
+            --header-background: #fff;
+            --hero-background: linear-gradient(135deg, var(--primary-color) 0%, #d81b60 100%);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background-color: var(--background-color);
+            color: var(--text-color);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* Стили для аутентификации */
+        #auth-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--hero-background);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+        }
+
+        .auth-container {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            width: 90%;
+            max-width: 400px;
+        }
+
+        .auth-tabs {
+            display: flex;
+            margin-bottom: 30px;
+            border-bottom: 2px solid #eee;
+        }
+
+        .auth-tab {
+            flex: 1;
+            padding: 15px;
+            text-align: center;
+            background: none;
+            border: none;
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 600;
+            font-size: 1.1em;
+            cursor: pointer;
+            color: #666;
+            transition: all 0.3s ease;
+        }
+
+        .auth-tab.active {
+            color: var(--primary-color);
+            border-bottom: 3px solid var(--primary-color);
+        }
+
+        .auth-form {
+            display: none;
+        }
+
+        .auth-form.active {
+            display: block;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--primary-color);
+        }
+
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #eee;
+            border-radius: 10px;
+            font-family: 'Open Sans', sans-serif;
+            font-size: 1em;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+
+        .btn {
+            display: inline-block;
+            background: var(--accent-color);
+            color: #fff;
+            padding: 12px 25px;
+            border-radius: 30px;
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 600;
+            font-size: 1em;
+            transition: background-color 0.3s ease, transform 0.3s ease;
+            border: none;
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+        .btn:hover {
+            background: #e65100;
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: var(--secondary-color);
+        }
+
+        .btn-secondary:hover {
+            background: #00bfa5;
+        }
+
+        .btn-premium {
+            background: var(--premium-color);
+            color: white;
+            font-weight: 700;
+            border: none;
+        }
+
+        .btn-premium:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(255, 107, 53, 0.3);
+        }
+
+        .btn-danger {
+            background: #dc3545;
+        }
+
+        .btn-danger:hover {
+            background: #c82333;
+        }
+
+        .btn-success {
+            background: #28a745;
+        }
+
+        .btn-success:hover {
+            background: #218838;
+        }
+
+        .btn-small {
+            padding: 8px 15px;
+            font-size: 0.85em;
+        }
+
+        /* Основной контент */
+        #main-content {
+            display: none;
+        }
+
+        /* Header */
+        header {
+            background-color: var(--header-background);
+            padding: 15px 0;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        header .container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 2.5em;
+            font-weight: 700;
+            color: var(--primary-color);
+        }
+
+        nav ul {
+            list-style: none;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        nav ul li a {
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 600;
+            font-size: 1em;
+            color: var(--text-color);
+            transition: color 0.3s ease;
+            text-decoration: none;
+        }
+
+        nav ul li a:hover {
+            color: var(--accent-color);
+        }
+
+        .user-menu {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--secondary-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            background-size: cover;
+            background-position: center;
+        }
+
+        .logout-btn {
+            background: none;
+            border: none;
+            color: #666;
+            cursor: pointer;
+            padding: 8px 15px;
+            border-radius: 20px;
+            transition: all 0.3s ease;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 0.9em;
+        }
+
+        .logout-btn:hover {
+            background: #f0f0f0;
+            color: #d81b60;
+        }
+
+        /* Hero Section */
+        #hero {
+            background: var(--hero-background);
+            color: #fff;
+            padding: 100px 0;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        #hero h1 {
+            color: #fff;
+            margin-bottom: 20px;
+            font-size: 3em;
+        }
+
+        #hero p {
+            font-size: 1.2em;
+            margin-bottom: 30px;
+            opacity: 0.9;
+        }
+
+        /* Секции сайта */
+        section {
+            padding: 60px 0;
+        }
+
+        h2 {
+            font-size: 2.2em;
+            text-align: center;
+            margin-bottom: 40px;
+            position: relative;
+            color: var(--primary-color);
+        }
+
+        h2::after {
+            content: '';
+            width: 50px;
+            height: 3px;
+            background: var(--secondary-color);
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        /* Вкладки */
+        .tabs {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .tab-button {
+            background: none;
+            border: 2px solid var(--primary-color);
+            color: var(--primary-color);
+            padding: 10px 20px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 600;
+            font-size: 0.9em;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        .tab-button.active {
+            background-color: var(--primary-color);
+            color: #fff;
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Поиск над объявлениями */
+        .announcements-search {
+            max-width: 600px;
+            margin: 0 auto 30px auto;
+        }
+
+        .search-box {
+            display: flex;
+            gap: 10px;
+        }
+
+        .search-box input {
+            flex: 1;
+            padding: 12px 20px;
+            border: 2px solid var(--border-color);
+            border-radius: 25px;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 1em;
+            outline: none;
+        }
+
+        .search-box input:focus {
+            border-color: var(--primary-color);
+        }
+
+        /* Карточки объявлений */
+        .announcement-card {
+            background-color: var(--card-background);
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+            margin-bottom: 25px;
+            padding: 20px;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            cursor: pointer;
+        }
+
+        .announcement-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.12);
+        }
+
+        .announcement-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .announcement-user-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            margin-right: 15px;
+            background-size: cover;
+            background-position: center;
+            background-color: var(--secondary-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+
+        .announcement-user-info h4 {
+            margin: 0;
+            color: var(--primary-color);
+        }
+
+        .announcement-user-info .user-age {
+            color: #666;
+            font-size: 0.9em;
+        }
+
+        .announcement-info h3 {
+            margin-bottom: 10px;
+            color: var(--accent-color);
+            font-size: 1.3em;
+        }
+
+        .announcement-info p {
+            font-family: 'Open Sans', sans-serif;
+            font-size: 0.95em;
+            color: #555;
+            margin-bottom: 15px;
+            line-height: 1.6;
+        }
+
+        .tags {
+            margin: 15px 0;
+        }
+
+        .tag {
+            display: inline-block;
+            background-color: rgba(106, 27, 154, 0.1);
+            color: var(--primary-color);
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            margin-right: 8px;
+            margin-bottom: 5px;
+            font-weight: 600;
+        }
+
+        .announcement-meta {
+            font-size: 0.9em;
+            color: #777;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 15px;
+        }
+
+        .announcement-meta i {
+            margin-right: 5px;
+            color: var(--primary-color);
+        }
+
+        .announcement-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        /* Search Section */
+        #search {
+            padding: 60px 0;
+            background: linear-gradient(135deg, #d81b60 0%, var(--primary-color) 100%);
+            color: #fff;
+            text-align: center;
+        }
+
+        #search h2 {
+            color: #fff;
+        }
+
+        .search-form {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 15px;
+            max-width: 800px;
+            margin: 30px auto;
+        }
+
+        .search-form input[type="text"],
+        .search-form select {
+            padding: 12px 20px;
+            border-radius: 30px;
+            border: none;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 1em;
+            outline: none;
+            flex: 1;
+            min-width: 200px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .search-form select {
+            cursor: pointer;
+        }
+
+        .search-form .btn {
+            background-color: var(--secondary-color);
+            width: auto;
+            padding: 12px 30px;
+        }
+
+        .search-form .btn:hover {
+            background-color: #00bfa5;
+        }
+
+        /* Create Announcement Section */
+        #create-announcement {
+            padding: 60px 0;
+            background-color: var(--background-color);
+        }
+
+        .announcement-form {
+            background-color: var(--card-background);
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+            padding: 30px;
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: var(--primary-color);
+        }
+
+        .form-group input[type="text"],
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-family: 'Open Sans', sans-serif;
+            font-size: 1em;
+            box-sizing: border-box;
+        }
+
+        .form-group textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        .form-group input[type="file"] {
+            padding: 5px 0;
+        }
+
+        /* Footer */
+        footer {
+            background-color: #333;
+            color: #ddd;
+            padding: 40px 0;
+            font-family: 'Open Sans', sans-serif;
+        }
+
+        .footer-content {
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        .footer-logo {
+            font-size: 1.8em;
+            font-weight: 700;
+            color: #fff;
+            flex-basis: 25%;
+        }
+
+        .footer-links, .footer-social {
+            flex-basis: 25%;
+        }
+
+        .footer-links h4, .footer-social h4 {
+            color: #fff;
+            margin-bottom: 15px;
+            font-size: 1.2em;
+        }
+
+        .footer-links ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .footer-links ul li {
+            margin-bottom: 8px;
+        }
+
+        .footer-links ul li a {
+            color: #ddd;
+            transition: color 0.3s ease;
+            text-decoration: none;
+        }
+
+        .footer-links ul li a:hover {
+            color: var(--secondary-color);
+        }
+
+        .footer-social a {
+            display: inline-block;
+            margin-right: 15px;
+            font-size: 1.5em;
+            color: #ddd;
+            transition: color 0.3s ease;
+        }
+
+        .footer-social a:hover {
+            color: var(--secondary-color);
+        }
+
+        .footer-bottom {
+            text-align: center;
+            padding-top: 20px;
+            border-top: 1px solid #555;
+            font-size: 0.9em;
+        }
+
+        /* Модальные окна */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1001;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+        }
+
+        .modal-content {
+            background-color: var(--card-background);
+            margin: 5% auto;
+            padding: 0;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 600px;
+            max-height: 85vh;
+            overflow-y: auto;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .modal-large {
+            max-width: 800px;
+        }
+
+        .modal-header {
+            padding: 20px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--primary-color);
+            color: white;
+            border-radius: 15px 15px 0 0;
+        }
+
+        .modal-header h3 {
+            color: white;
+            margin: 0;
+            font-size: 1.3em;
+        }
+
+        .close {
+            color: white;
+            font-size: 24px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .close:hover {
+            color: var(--secondary-color);
+        }
+
+        .modal-body {
+            padding: 20px;
+        }
+
+        /* Профиль пользователя */
+        .profile-header {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        .profile-avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background-size: cover;
+            background-position: center;
+            background-color: var(--secondary-color);
+            position: relative;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 1.5em;
+        }
+
+        .profile-avatar-edit {
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            background: var(--primary-color);
+            color: white;
+            width: 25px;
+            height: 25px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.7em;
+        }
+
+        .profile-info h3 {
+            font-size: 1.5em;
+            margin-bottom: 5px;
+            color: var(--primary-color);
+        }
+
+        .profile-age {
+            color: #666;
+            margin-bottom: 8px;
+            font-size: 1em;
+        }
+
+        .profile-bio {
+            color: #555;
+            line-height: 1.6;
+            font-size: 0.95em;
+        }
+
+        /* Мессенджер */
+        .messenger-toggle-btn {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 50px;
+            height: 50px;
+            background: var(--accent-color);
+            border: none;
+            border-radius: 50%;
+            color: white;
+            font-size: 1.2em;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .messenger-toggle-btn:hover {
+            transform: scale(1.1);
+            background: #e65100;
+        }
+
+        .notification-badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: #ff4444;
+            color: white;
+            border-radius: 50%;
+            width: 18px;
+            height: 18px;
+            font-size: 0.7em;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Контейнер мессенджера */
+        .messenger-container {
+            display: flex;
+            flex: 1;
+            height: calc(100% - 60px);
+        }
+
+        .users-sidebar {
+            width: 250px;
+            border-right: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .users-header {
+            padding: 15px;
+            border-bottom: 1px solid var(--border-color);
+            background: var(--background-color);
+        }
+
+        .users-header h4 {
+            margin: 0;
+            color: var(--primary-color);
+            font-size: 1.1em;
+        }
+
+        .users-list {
+            flex: 1;
+            overflow-y: auto;
+            padding: 10px;
+        }
+
+        .user-item {
+            padding: 10px;
+            margin-bottom: 8px;
+            border-radius: 8px;
+            background: var(--background-color);
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+
+        .user-item:hover {
+            background: #e9ecef;
+        }
+
+        .user-item.active {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .user-avatar-small {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            margin-right: 10px;
+            background: var(--secondary-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            background-size: cover;
+            background-position: center;
+        }
+
+        .user-status {
+            margin-left: auto;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+        }
+
+        .user-status.online {
+            background: #28a745;
+        }
+
+        .user-status.offline {
+            background: #6c757d;
+        }
+
+        .chat-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .chat-header {
+            padding: 15px;
+            border-bottom: 1px solid var(--border-color);
+            background: var(--background-color);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .chat-header h4 {
+            margin: 0;
+            color: var(--primary-color);
+            font-size: 1.1em;
+        }
+
+        .messages-container {
+            flex: 1;
+            overflow-y: auto;
+            padding: 15px;
+            background: #f8f9fa;
+        }
+
+        .message {
+            margin-bottom: 12px;
+            padding: 10px 15px;
+            border-radius: 15px;
+            max-width: 70%;
+            position: relative;
+        }
+
+        .message.own {
+            background: var(--primary-color);
+            color: white;
+            margin-left: auto;
+            border-bottom-right-radius: 5px;
+        }
+
+        .message.other {
+            background: white;
+            border: 1px solid var(--border-color);
+            margin-right: auto;
+            border-bottom-left-radius: 5px;
+        }
+
+        .message-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 5px;
+            font-size: 0.8em;
+        }
+
+        .message-username {
+            font-weight: bold;
+        }
+
+        .message-time {
+            opacity: 0.7;
+            font-size: 0.75em;
+        }
+
+        .message-text {
+            word-wrap: break-word;
+            font-size: 0.9em;
+        }
+
+        .typing-indicator {
+            height: 20px;
+            padding: 0 15px;
+            font-style: italic;
+            color: #666;
+            font-size: 0.85em;
+            display: none;
+        }
+
+        .message-input-container {
+            padding: 15px;
+            border-top: 1px solid var(--border-color);
+            background: white;
+            display: flex;
+            gap: 10px;
+        }
+
+        #message-input {
+            flex: 1;
+            padding: 10px 15px;
+            border: 1px solid var(--border-color);
+            border-radius: 25px;
+            outline: none;
+            font-family: 'Open Sans', sans-serif;
+            font-size: 0.9em;
+        }
+
+        #send-button {
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 600;
+            transition: background-color 0.3s ease;
+            font-size: 0.9em;
+        }
+
+        #send-button:hover {
+            background: #5a1488;
+        }
+
+        /* Premium Modal */
+        .premium-features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin-top: 25px;
+        }
+
+        .premium-feature {
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .premium-feature i {
+            font-size: 2em;
+            color: var(--accent-color);
+            margin-bottom: 10px;
+        }
+
+        .premium-feature h4 {
+            color: var(--primary-color);
+            margin-bottom: 8px;
+            font-size: 1em;
+        }
+
+        .premium-feature p {
+            font-size: 0.85em;
+            color: #666;
+        }
+
+        /* Анимации */
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        /* Новая форма регистрации */
+        .simple-register-form {
+            text-align: center;
+        }
+
+        .simple-register-form h1 {
+            color: var(--primary-color);
+            margin-bottom: 30px;
+            font-size: 2em;
+        }
+
+        .simple-input-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        .simple-input-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--primary-color);
+        }
+
+        .simple-input-group input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #eee;
+            border-radius: 10px;
+            font-family: 'Open Sans', sans-serif;
+            font-size: 1em;
+            transition: border-color 0.3s ease;
+        }
+
+        .simple-input-group input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+
+        .simple-register-btn {
+            background: var(--accent-color);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 25px;
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 600;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+            margin-top: 20px;
+            width: 100%;
+        }
+
+        .simple-register-btn:hover {
+            background: #e65100;
+        }
+
+        /* Адаптивность */
+        @media (max-width: 768px) {
+            .container {
+                padding: 0 15px;
+            }
+            
+            header .container {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            nav ul {
+                flex-wrap: wrap;
+                justify-content: center;
+                gap: 10px;
+            }
+            
+            .logo {
+                font-size: 2em;
+            }
+            
+            #hero h1 {
+                font-size: 2.2em;
+            }
+            
+            #hero p {
+                font-size: 1.1em;
+            }
+            
+            h2 {
+                font-size: 1.8em;
+            }
+            
+            .search-form {
+                flex-direction: column;
+            }
+            
+            .messenger-container {
+                flex-direction: column;
+            }
+            
+            .users-sidebar {
+                width: 100%;
+                height: 200px;
+            }
+            
+            .premium-features {
+                grid-template-columns: 1fr;
+            }
+            
+            .footer-content {
+                flex-direction: column;
+                gap: 20px;
+            }
+            
+            .footer-logo, .footer-links, .footer-social {
+                flex-basis: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Оверлей аутентификации -->
+    <div id="auth-overlay">
+        <div class="auth-container">
+            <div class="auth-tabs">
+                <button class="auth-tab active" data-tab="login">Вход</button>
+                <button class="auth-tab" data-tab="register">Регистрация</button>
+            </div>
+
+            <!-- Форма входа -->
+            <form id="login-form" class="auth-form active">
+                <div class="form-group">
+                    <label for="login-username">Имя пользователя:</label>
+                    <input type="text" id="login-username" required>
+                </div>
+                <div class="form-group">
+                    <label for="login-password">Пароль:</label>
+                    <input type="password" id="login-password" required>
+                </div>
+                <button type="submit" class="btn" style="width: 100%;">Войти</button>
+            </form>
+
+            <!-- Новая упрощенная форма регистрации -->
+            <form id="register-form" class="auth-form simple-register-form">
+                <h1>Регистрация</h1>
+                
+                <div class="simple-input-group">
+                    <label for="simple-login">Логин:</label>
+                    <input type="text" id="simple-login" required>
+                </div>
+                
+                <div class="simple-input-group">
+                    <label for="simple-password">Пароль:</label>
+                    <input type="password" id="simple-password" required>
+                </div>
+                
+                <div class="simple-input-group">
+                    <label for="simple-confirm-password">Повторите пароль:</label>
+                    <input type="password" id="simple-confirm-password" required>
+                </div>
+                
+                <button type="submit" class="simple-register-btn">Завершить</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Основной контент -->
+    <div id="main-content">
+        <header>
+            <div class="container">
+                <div class="logo">Vaibu</div>
+                <nav>
+                    <ul>
+                        <li><a href="#" class="btn btn-premium" id="premium-btn">Vaibu Premium</a></li>
+                        <li><a href="#announcements">Объявления</a></li>
+                        <li><a href="#search">Поиск</a></li>
+                        <li><a href="#" id="create-announcement-btn">Создать</a></li>
+                        <li><a href="#" id="profile-link">Профиль</a></li>
+                        <li class="user-menu">
+                            <div class="user-avatar" id="header-avatar"></div>
+                            <span id="header-username"></span>
+                            <button class="logout-btn" id="logout-btn">
+                                <i class="fas fa-sign-out-alt"></i> Выйти
+                            </button>
+                        </li>
+                    </ul>
+                </nav>
+            </div>
+        </header>
+
+        <section id="hero">
+            <div class="container">
+                <h1>Найди своих людей. Легко и быстро.</h1>
+                <p>Соединяем вас с теми, кто разделяет ваши интересы, цели и увлечения.</p>
+                <a href="#search" class="btn">Начать поиск</a>
+            </div>
+        </section>
+
+        <section id="announcements">
+            <div class="container">
+                <h2>Актуальные объявления</h2>
+                
+                <!-- Поиск над объявлениями -->
+                <div class="announcements-search">
+                    <div class="search-box">
+                        <input type="text" id="announcements-search-input" placeholder="Поиск по объявлениям...">
+                        <button class="btn" id="announcements-search-btn">Найти</button>
+                    </div>
+                </div>
+
+                <div class="tabs">
+                    <button class="tab-button active" data-tab="tab-all">Все</button>
+                    <button class="tab-button" data-tab="tab-friends">Друзья</button>
+                    <button class="tab-button" data-tab="tab-events">Мероприятия</button>
+                    <button class="tab-button" data-tab="tab-partners">Партнеры</button>
+                    <button class="tab-button" data-tab="tab-work">Работа</button>
+                    <button class="tab-button" data-tab="tab-learning">Обучение</button>
+                </div>
+
+                <div id="tab-all" class="tab-content active">
+                    <div id="all-announcements">
+                        <!-- Все объявления загружаются здесь -->
+                    </div>
+                </div>
+
+                <div id="tab-friends" class="tab-content">
+                    <div id="friends-announcements">
+                        <!-- Объявления друзей -->
+                    </div>
+                </div>
+
+                <div id="tab-events" class="tab-content">
+                    <div id="events-announcements">
+                        <!-- Мероприятия -->
+                    </div>
+                </div>
+
+                <div id="tab-partners" class="tab-content">
+                    <div id="partners-announcements">
+                        <!-- Партнеры -->
+                    </div>
+                </div>
+
+                <div id="tab-work" class="tab-content">
+                    <div id="work-announcements">
+                        <!-- Работа -->
+                    </div>
+                </div>
+
+                <div id="tab-learning" class="tab-content">
+                    <div id="learning-announcements">
+                        <!-- Обучение -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="search">
+            <div class="container">
+                <h2>Найди, что ищешь</h2>
+                <form class="search-form" id="search-form">
+                    <input type="text" id="search-query" placeholder="Что ищешь? (например, 'компанию для игры', 'репетитора')">
+                    <select id="search-category">
+                        <option value="">Все категории</option>
+                        <option value="friends">Друзья</option>
+                        <option value="partners">Партнеры</option>
+                        <option value="work">Работа</option>
+                        <option value="events">Мероприятия</option>
+                        <option value="learning">Обучение</option>
+                    </select>
+                    <input type="text" id="search-location" placeholder="Место встречи (например, 'ПК Клуб', 'онлайн', 'центр города')">
+                    <button type="submit" class="btn">Найти</button>
+                </form>
+            </div>
+        </section>
+
+        <section id="about">
+            <div class="container">
+                <h2>О Vaibu</h2>
+                <div class="about-content" style="text-align: center; max-width: 800px; margin: 0 auto;">
+                    <p style="font-size: 1.1em; margin-bottom: 25px;">
+                        Vaibu - это платформа для поиска единомышленников, партнеров и друзей. 
+                        Мы помогаем людям находить друг друга на основе общих интересов, целей и увлечений.
+                    </p>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 25px; margin-top: 40px;">
+                        <div style="text-align: center;">
+                            <i class="fas fa-users" style="font-size: 2.5em; color: var(--primary-color); margin-bottom: 12px;"></i>
+                            <h3 style="color: var(--primary-color); margin-bottom: 8px; font-size: 1.2em;">Сообщество</h3>
+                            <p>Присоединяйтесь к сообществу единомышленников</p>
+                        </div>
+                        <div style="text-align: center;">
+                            <i class="fas fa-handshake" style="font-size: 2.5em; color: var(--secondary-color); margin-bottom: 12px;"></i>
+                            <h3 style="color: var(--secondary-color); margin-bottom: 8px; font-size: 1.2em;">Встречи</h3>
+                            <p>Организуйте и находите интересные мероприятия</p>
+                        </div>
+                        <div style="text-align: center;">
+                            <i class="fas fa-rocket" style="font-size: 2.5em; color: var(--accent-color); margin-bottom: 12px;"></i>
+                            <h3 style="color: var(--accent-color); margin-bottom: 8px; font-size: 1.2em;">Развитие</h3>
+                            <p>Развивайтесь вместе с новыми знакомыми</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <footer>
+            <div class="container">
+                <div class="footer-content">
+                    <div class="footer-logo">Vaibu</div>
+                    <div class="footer-links">
+                        <h4>Навигация</h4>
+                        <ul>
+                            <li><a href="#announcements">Объявления</a></li>
+                            <li><a href="#search">Поиск</a></li>
+                            <li><a href="#about">О нас</a></li>
+                            <li><a href="#">Пользовательское соглашение</a></li>
+                        </ul>
+                    </div>
+                    <div class="footer-social">
+                        <h4>Мы в соцсетях</h4>
+                        <a href="#" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
+                        <a href="#" aria-label="Twitter"><i class="fab fa-twitter"></i></a>
+                        <a href="#" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+                        <a href="#" aria-label="VK"><i class="fab fa-vk"></i></a>
+                    </div>
+                </div>
+                <div class="footer-bottom">
+                    &copy; 2024 Vaibu. Все права защищены.
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Модальное окно профиля -->
+    <div id="profile-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Мой профиль</h3>
+                <span class="close">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div class="profile-header">
+                    <div class="profile-avatar" id="profile-avatar">
+                        <div class="profile-avatar-edit">
+                            <i class="fas fa-camera"></i>
+                        </div>
+                        <input type="file" id="avatar-upload" accept="image/*" style="display: none;">
+                    </div>
+                    <div class="profile-info">
+                        <h3 id="profile-username"></h3>
+                        <div class="profile-age" id="profile-age"></div>
+                        <div class="profile-bio" id="profile-bio"></div>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="edit-age">Возраст:</label>
+                    <input type="number" id="edit-age" min="14" max="100">
+                </div>
+                <div class="form-group">
+                    <label for="edit-bio">О себе:</label>
+                    <textarea id="edit-bio" rows="3"></textarea>
+                </div>
+                <button class="btn" id="save-profile" style="width: 100%;">Сохранить изменения</button>
+                
+                <h4 style="margin-top: 25px;">Мои объявления</h4>
+                <div id="user-announcements">
+                    <!-- Объявления пользователя -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модальное окно создания объявления -->
+    <div id="create-announcement-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Создать объявление</h3>
+                <span class="close">&times;</span>
+            </div>
+            <div class="modal-body">
+                <form id="announcement-form">
+                    <div class="form-group">
+                        <label for="announcement-title">Заголовок:</label>
+                        <input type="text" id="announcement-title" required placeholder="Кратко опишите суть">
+                    </div>
+                    <div class="form-group">
+                        <label for="announcement-description">Описание:</label>
+                        <textarea id="announcement-description" required placeholder="Подробно расскажите, что вы ищете или предлагаете"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="announcement-category">Категория:</label>
+                        <select id="announcement-category" required>
+                            <option value="">Выберите категорию</option>
+                            <option value="friends">Друзья</option>
+                            <option value="partners">Партнеры</option>
+                            <option value="work">Работа</option>
+                            <option value="events">Мероприятия</option>
+                            <option value="learning">Обучение</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="announcement-tags">Теги (через запятую):</label>
+                        <input type="text" id="announcement-tags" placeholder="Например: #Кино, #ПККлуб, #Репетиторство">
+                    </div>
+                    <div class="form-group">
+                        <label for="announcement-location">Место встречи:</label>
+                        <input type="text" id="announcement-location" placeholder="Например: 'Онлайн', 'ПК клуб 'Dragon', 'Центр города'">
+                    </div>
+                    <button type="submit" class="btn" style="width: 100%;">Разместить объявление</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модальное окно просмотра объявления -->
+    <div id="announcement-detail-modal" class="modal">
+        <div class="modal-content modal-large">
+            <div class="modal-header">
+                <h3 id="announcement-detail-title"></h3>
+                <span class="close">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div id="announcement-detail-content">
+                    <!-- Детали объявления -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модальное окно редактирования объявления -->
+    <div id="edit-announcement-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Редактировать объявление</h3>
+                <span class="close">&times;</span>
+            </div>
+            <div class="modal-body">
+                <form id="edit-announcement-form">
+                    <input type="hidden" id="edit-announcement-id">
+                    <div class="form-group">
+                        <label for="edit-announcement-title">Заголовок:</label>
+                        <input type="text" id="edit-announcement-title" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="edit-announcement-description">Описание:</label>
+                        <textarea id="edit-announcement-description" required></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="edit-announcement-category">Категория:</label>
+                        <select id="edit-announcement-category" required>
+                            <option value="">Выберите категорию</option>
+                            <option value="friends">Друзья</option>
+                            <option value="partners">Партнеры</option>
+                            <option value="work">Работа</option>
+                            <option value="events">Мероприятия</option>
+                            <option value="learning">Обучение</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="edit-announcement-tags">Теги:</label>
+                        <input type="text" id="edit-announcement-tags">
+                    </div>
+                    <div class="form-group">
+                        <label for="edit-announcement-location">Место встречи:</label>
+                        <input type="text" id="edit-announcement-location">
+                    </div>
+                    <div class="form-group" style="display: flex; gap: 10px;">
+                        <button type="submit" class="btn btn-success" style="flex: 1;">Сохранить изменения</button>
+                        <button type="button" class="btn btn-danger" id="delete-announcement-btn" style="flex: 1;">Удалить</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модальное окно просмотра профиля другого пользователя -->
+    <div id="user-profile-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Профиль пользователя</h3>
+                <span class="close">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div class="profile-header">
+                    <div class="profile-avatar" id="user-profile-avatar"></div>
+                    <div class="profile-info">
+                        <h3 id="user-profile-username"></h3>
+                        <div class="profile-age" id="user-profile-age"></div>
+                        <div class="profile-bio" id="user-profile-bio"></div>
+                    </div>
+                </div>
+                
+                <h4>Объявления пользователя</h4>
+                <div id="other-user-announcements">
+                    <!-- Объявления пользователя -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модальное окно Vaibu Premium -->
+    <div id="premium-modal" class="modal">
+        <div class="modal-content modal-large">
+            <div class="modal-header" style="background: var(--premium-color);">
+                <h3><i class="fas fa-crown"></i> Vaibu Premium</h3>
+                <span class="close">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div style="text-align: center; margin-bottom: 25px;">
+                    <h2 style="color: var(--primary-color); margin-bottom: 15px; font-size: 2em;">
+                        Премиум возможности
+                    </h2>
+                    <p style="font-size: 1.1em; color: #666;">Откройте все функции платформы</p>
+                </div>
+                
+                <div class="premium-features">
+                    <div class="premium-feature">
+                        <i class="fas fa-bolt"></i>
+                        <h4>Приоритет в поиске</h4>
+                        <p>Ваши объявления показываются первыми</p>
+                    </div>
+                    <div class="premium-feature">
+                        <i class="fas fa-chart-line"></i>
+                        <h4>Расширенная аналитика</h4>
+                        <p>Статистика просмотров и откликов</p>
+                    </div>
+                    <div class="premium-feature">
+                        <i class="fas fa-palette"></i>
+                        <h4>Кастомный дизайн</h4>
+                        <p>Уникальное оформление профиля</p>
+                    </div>
+                    <div class="premium-feature">
+                        <i class="fas fa-infinity"></i>
+                        <h4>Безлимитные объявления</h4>
+                        <p>Публикуйте сколько угодно объявлений</p>
+                    </div>
+                    <div class="premium-feature">
+                        <i class="fas fa-check-circle"></i>
+                        <h4>Верификация</h4>
+                        <p>Значок проверенного аккаунта</p>
+                    </div>
+                    <div class="premium-feature">
+                        <i class="fas fa-eye"></i>
+                        <h4>Невидимый режим</h4>
+                        <p>Просматривайте профили анонимно</p>
+                    </div>
+                    <div class="premium-feature">
+                        <i class="fas fa-gem"></i>
+                        <h4>Премиум поддержка</h4>
+                        <p>Приоритетная техподдержка 24/7</p>
+                    </div>
+                    <div class="premium-feature">
+                        <i class="fas fa-calendar-plus"></i>
+                        <h4>Организация мероприятий</h4>
+                        <p>Создавайте премиум мероприятия</p>
+                    </div>
+                    <div class="premium-feature">
+                        <i class="fas fa-search-plus"></i>
+                        <h4>Расширенный поиск</h4>
+                        <p>Фильтры по интересам и активности</p>
+                    </div>
+                    <div class="premium-feature">
+                        <i class="fas fa-shield-alt"></i>
+                        <h4>Повышенная безопасность</h4>
+                        <p>Дополнительная защита аккаунта</p>
+                    </div>
+                </div>
+
+                <div style="text-align: center; margin-top: 30px; padding: 25px; background: linear-gradient(135deg, #f8f9fa, #e9ecef); border-radius: 15px;">
+                    <h3 style="margin-bottom: 15px; color: var(--primary-color);">Всего 49₽/месяц</h3>
+                    <button class="btn btn-premium" style="font-size: 1.1em; padding: 12px 30px;">
+                        <i class="fas fa-crown"></i> Попробовать Premium
+                    </button>
+                    <p style="margin-top: 12px; color: #666; font-size: 0.85em;">Отмена в любой момент</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модальное окно мессенджера -->
+    <div id="messenger-modal" class="modal">
+        <div class="modal-content" style="max-width: 900px; height: 70vh;">
+            <div class="modal-header">
+                <h3>Мессенджер Vaibu</h3>
+                <span class="close">&times;</span>
+            </div>
+            <div class="messenger-container">
+                <div class="users-sidebar">
+                    <div class="users-header">
+                        <h4>Участники</h4>
+                    </div>
+                    <div id="users-list" class="users-list">
+                        <!-- Список пользователей -->
+                    </div>
+                </div>
+                <div class="chat-area">
+                    <div class="chat-header">
+                        <h4>Выберите пользователя для начала общения</h4>
+                    </div>
+                    <div id="messages-container" class="messages-container">
+                        <!-- Сообщения -->
+                    </div>
+                    <div id="typing-indicator" class="typing-indicator"></div>
+                    <div class="message-input-container">
+                        <input type="text" id="message-input" placeholder="Введите сообщение..." maxlength="500" disabled>
+                        <button id="send-button" disabled>Отправить</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Кнопка открытия мессенджера -->
+    <button id="messenger-toggle" class="messenger-toggle-btn">
+        <i class="fas fa-comments"></i>
+        <span class="notification-badge" id="message-notification" style="display: none;">0</span>
+    </button>
+
+    <script>
+class VaibuApp {
+    constructor() {
+        this.currentUser = null;
+        this.sessionId = localStorage.getItem('vaibu_session');
+        this.announcements = JSON.parse(localStorage.getItem('vaibu_announcements') || '[]');
+        this.users = JSON.parse(localStorage.getItem('vaibu_users') || '[]');
+        this.messages = JSON.parse(localStorage.getItem('vaibu_messages') || '[]');
+        this.currentChat = null;
+        this.isMessengerConnected = false;
+        this.ws = null;
+        
+        this.initializeApp();
+    }
+
+    async initializeApp() {
+        if (this.sessionId) {
+            try {
+                await this.checkAuth();
+            } catch (error) {
+                this.showAuth();
+            }
+        } else {
+            this.showAuth();
+        }
+
+        this.setupEventListeners();
+        this.loadDemoData();
+        this.connectWebSocket();
+    }
+
+    async checkAuth() {
+        return new Promise((resolve) => {
+            setTimeout(() => {
+                const userData = localStorage.getItem('vaibu_user');
+                if (userData) {
+                    this.currentUser = JSON.parse(userData);
+                    this.showMainContent();
+                    resolve();
+                } else {
+                    throw new Error('Not authenticated');
+                }
+            }, 500);
+        });
+    }
+
+    showAuth() {
+        document.getElementById('auth-overlay').style.display = 'flex';
+        document.getElementById('main-content').style.display = 'none';
+    }
+
+    showMainContent() {
+        document.getElementById('auth-overlay').style.display = 'none';
+        document.getElementById('main-content').style.display = 'block';
+        this.updateHeader();
+        this.loadAnnouncements();
+        this.initializeMessenger();
+    }
+
+    updateHeader() {
+        document.getElementById('header-username').textContent = this.currentUser.username;
+        const avatar = document.getElementById('header-avatar');
+        this.updateAvatarDisplay(avatar, this.currentUser);
+    }
+
+    updateAvatarDisplay(element, user) {
+        if (user.avatar) {
+            element.style.backgroundImage = `url(${user.avatar})`;
+            element.textContent = '';
+        } else {
+            element.style.backgroundImage = 'none';
+            element.textContent = user.username.charAt(0).toUpperCase();
+        }
+    }
+
+    setupEventListeners() {
+        // Табы аутентификации
+        document.querySelectorAll('.auth-tab').forEach(tab => {
+            tab.addEventListener('click', (e) => {
+                document.querySelectorAll('.auth-tab').forEach(t => t.classList.remove('active'));
+                document.querySelectorAll('.auth-form').forEach(f => f.classList.remove('active'));
+                
+                e.target.classList.add('active');
+                document.getElementById(e.target.dataset.tab + '-form').classList.add('active');
+            });
+        });
+
+        // Форма входа
+        document.getElementById('login-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            this.login();
+        });
+
+        // Новая форма регистрации
+        document.getElementById('register-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            this.simpleRegister();
+        });
+
+        // Выход из аккаунта
+        document.getElementById('logout-btn').addEventListener('click', () => {
+            this.logout();
+        });
+
+        // Вкладки объявлений
+        document.querySelectorAll('.tab-button').forEach(button => {
+            button.addEventListener('click', (e) => {
+                document.querySelectorAll('.tab-button').forEach(btn => btn.classList.remove('active'));
+                document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+                
+                e.target.classList.add('active');
+                document.getElementById(e.target.dataset.tab).classList.add('active');
+                
+                this.filterAnnouncements(e.target.dataset.tab.replace('tab-', ''));
+            });
+        });
+
+        // Поиск
+        document.getElementById('search-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            this.searchAnnouncements();
+        });
+
+        // Поиск по объявлениям
+        document.getElementById('announcements-search-btn').addEventListener('click', () => {
+            this.searchInAnnouncements();
+        });
+
+        document.getElementById('announcements-search-input').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                this.searchInAnnouncements();
+            }
+        });
+
+        // Создание объявления
+        document.getElementById('create-announcement-btn').addEventListener('click', (e) => {
+            e.preventDefault();
+            this.showCreateAnnouncementModal();
+        });
+
+        document.getElementById('announcement-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            this.createAnnouncement();
+        });
+
+        // Профиль
+        document.getElementById('profile-link').addEventListener('click', (e) => {
+            e.preventDefault();
+            this.showProfileModal();
+        });
+
+        // Загрузка аватарки
+        document.querySelector('.profile-avatar-edit').addEventListener('click', () => {
+            document.getElementById('avatar-upload').click();
+        });
+
+        document.getElementById('avatar-upload').addEventListener('change', (e) => {
+            this.uploadAvatar(e.target.files[0]);
+        });
+
+        // Сохранение профиля
+        document.getElementById('save-profile').addEventListener('click', () => {
+            this.saveProfile();
+        });
+
+        // Мессенджер
+        document.getElementById('messenger-toggle').addEventListener('click', () => {
+            this.showMessengerModal();
+        });
+
+        document.getElementById('send-button').addEventListener('click', () => {
+            this.sendMessage();
+        });
+
+        document.getElementById('message-input').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                this.sendMessage();
+            }
+        });
+
+        // Premium
+        document.getElementById('premium-btn').addEventListener('click', (e) => {
+            e.preventDefault();
+            this.showPremiumModal();
+        });
+
+        // Редактирование объявления
+        document.getElementById('edit-announcement-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            this.updateAnnouncement();
+        });
+
+        document.getElementById('delete-announcement-btn').addEventListener('click', () => {
+            this.deleteAnnouncement();
+        });
+
+        // Модальные окна
+        document.querySelectorAll('.close').forEach(closeBtn => {
+            closeBtn.addEventListener('click', (e) => {
+                e.target.closest('.modal').style.display = 'none';
+            });
+        });
+
+        window.addEventListener('click', (e) => {
+            if (e.target.classList.contains('modal')) {
+                e.target.style.display = 'none';
+            }
+        });
+    }
+
+    async login() {
+        const username = document.getElementById('login-username').value;
+        const password = document.getElementById('login-password').value;
+
+        try {
+            const user = this.users.find(u => u.username === username && u.password === password);
+            if (user) {
+                this.currentUser = { ...user };
+                delete this.currentUser.password;
+                
+                this.sessionId = 'session_' + Date.now();
+                localStorage.setItem('vaibu_session', this.sessionId);
+                localStorage.setItem('vaibu_user', JSON.stringify(this.currentUser));
+                
+                this.showMainContent();
+                this.connectWebSocket();
+            } else {
+                alert('Неверное имя пользователя или пароль');
+            }
+        } catch (error) {
+            alert('Ошибка входа: ' + error.message);
+        }
+    }
+
+    async simpleRegister() {
+        const login = document.getElementById('simple-login').value;
+        const password = document.getElementById('simple-password').value;
+        const confirmPassword = document.getElementById('simple-confirm-password').value;
+
+        if (password !== confirmPassword) {
+            alert('Пароли не совпадают');
+            return;
+        }
+
+        if (this.users.find(u => u.username === login)) {
+            alert('Пользователь с таким логином уже существует');
+            return;
+        }
+
+        try {
+            const newUser = {
+                id: 'user_' + Date.now(),
+                username: login,
+                email: '', // Оставляем пустым для простой регистрации
+                age: '',   // Оставляем пустым
+                bio: '',   // Оставляем пустым
+                password: password,
+                avatar: null,
+                createdAt: new Date().toISOString()
+            };
+
+            this.users.push(newUser);
+            localStorage.setItem('vaibu_users', JSON.stringify(this.users));
+
+            this.currentUser = { ...newUser };
+            delete this.currentUser.password;
+            
+            this.sessionId = 'session_' + Date.now();
+            localStorage.setItem('vaibu_session', this.sessionId);
+            localStorage.setItem('vaibu_user', JSON.stringify(this.currentUser));
+            
+            this.showMainContent();
+            this.connectWebSocket();
+            alert('Регистрация прошла успешно!');
+        } catch (error) {
+            alert('Ошибка регистрации: ' + error.message);
+        }
+    }
+
+    logout() {
+        if (confirm('Вы уверены, что хотите выйти?')) {
+            this.currentUser = null;
+            this.sessionId = null;
+            localStorage.removeItem('vaibu_session');
+            localStorage.removeItem('vaibu_user');
+            
+            if (this.ws) {
+                this.ws.close();
+            }
+            
+            this.showAuth();
+            document.getElementById('login-form').reset();
+        }
+    }
+
+    connectWebSocket() {
+        try {
+            const wsProtocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+            const wsUrl = `${wsProtocol}//${window.location.host}`;
+            
+            this.ws = new WebSocket(wsUrl);
+            
+            this.ws.onopen = () => {
+                console.log('WebSocket подключен');
+                this.isMessengerConnected = true;
+                
+                // Отправляем информацию о пользователе
+                if (this.currentUser) {
+                    this.ws.send(JSON.stringify({
+                        type: 'user_online',
+                        userId: this.currentUser.id,
+                        username: this.currentUser.username
+                    }));
+                }
+            };
+            
+            this.ws.onmessage = (event) => {
+                try {
+                    const data = JSON.parse(event.data);
+                    this.handleWebSocketMessage(data);
+                } catch (error) {
+                    console.error('Ошибка парсинга WebSocket сообщения:', error);
+                }
+            };
+            
+            this.ws.onclose = () => {
+                console.log('WebSocket отключен');
+                this.isMessengerConnected = false;
+            };
+            
+            this.ws.onerror = (error) => {
+                console.error('WebSocket ошибка:', error);
+                this.isMessengerConnected = false;
+            };
+            
+        } catch (error) {
+            console.error('Ошибка подключения WebSocket:', error);
+            this.isMessengerConnected = false;
+        }
+    }
+
+    handleWebSocketMessage(data) {
+        switch (data.type) {
+            case 'new_message':
+                this.handleNewMessage(data.message);
+                break;
+            case 'user_online':
+                this.updateUserOnlineStatus(data.userId, true);
+                break;
+            case 'user_offline':
+                this.updateUserOnlineStatus(data.userId, false);
+                break;
+            case 'typing_start':
+                this.showTypingIndicator(data.userId);
+                break;
+            case 'typing_stop':
+                this.hideTypingIndicator(data.userId);
+                break;
+        }
+    }
+
+    handleNewMessage(message) {
+        // Добавляем сообщение в историю
+        this.messages.push(message);
+        localStorage.setItem('vaibu_messages', JSON.stringify(this.messages));
+        
+        // Обновляем UI если открыт чат с этим пользователем
+        if (this.currentChat && message.senderId === this.currentChat.id) {
+            this.loadChatHistory();
+        }
+        
+        // Обновляем бейдж уведомлений
+        this.updateNotificationBadge();
+    }
+
+    updateUserOnlineStatus(userId, isOnline) {
+        const userItem = document.querySelector(`.user-item[data-user-id="${userId}"]`);
+        if (userItem) {
+            const statusIndicator = userItem.querySelector('.user-status');
+            if (statusIndicator) {
+                statusIndicator.className = `user-status ${isOnline ? 'online' : 'offline'}`;
+            }
+        }
+    }
+
+    showTypingIndicator(userId) {
+        if (this.currentChat && userId === this.currentChat.id) {
+            const indicator = document.getElementById('typing-indicator');
+            indicator.textContent = `${this.currentChat.username} печатает...`;
+            indicator.style.display = 'block';
+        }
+    }
+
+    hideTypingIndicator(userId) {
+        if (this.currentChat && userId === this.currentChat.id) {
+            const indicator = document.getElementById('typing-indicator');
+            indicator.style.display = 'none';
+        }
+    }
+
+    loadDemoData() {
+        // Демо пользователи
+        if (this.users.length === 0) {
+            const demoUsers = [
+                {
+                    id: 'user_1',
+                    username: 'Алексей',
+                    email: 'alex@example.com',
+                    age: 25,
+                    bio: 'Люблю активный отдых и путешествия',
+                    password: '123',
+                    avatar: null,
+                    createdAt: new Date().toISOString()
+                },
+                {
+                    id: 'user_2',
+                    username: 'Мария',
+                    email: 'maria@example.com',
+                    age: 22,
+                    bio: 'Фотограф и художник',
+                    password: '123',
+                    avatar: null,
+                    createdAt: new Date().toISOString()
+                },
+                {
+                    id: 'user_3',
+                    username: 'Дмитрий',
+                    email: 'dmitry@example.com',
+                    age: 30,
+                    bio: 'IT специалист, увлекаюсь настольными играми',
+                    password: '123',
+                    avatar: null,
+                    createdAt: new Date().toISOString()
+                }
+            ];
+            this.users = demoUsers;
+            localStorage.setItem('vaibu_users', JSON.stringify(this.users));
+        }
+
+        // Демо объявления
+        if (this.announcements.length === 0) {
+            const demoAnnouncements = [
+                {
+                    id: 'ann_1',
+                    userId: 'user_1',
+                    title: 'Ищу компанию для похода в кино',
+                    description: 'Привет! Ищу адекватных и веселых людей для походов на премьеры фильмов. Интересуют блокбастеры и фантастика. Люблю обсуждать фильмы после просмотра за чашечкой кофе.',
+                    category: 'friends',
+                    tags: 'Кино, Друзья, Фантастика',
+                    location: 'Центр города',
+                    createdAt: new Date().toISOString()
+                },
+                {
+                    id: 'ann_2',
+                    userId: 'user_2',
+                    title: 'Приглашаю на фото-прогулку',
+                    description: 'Организую фото-прогулку по историческому центру. Будем фотографировать архитектуру и интересные места. Подходит как для начинающих, так и для опытных фотографов. Приносите свои камеры и хорошее настроение!',
+                    category: 'events',
+                    tags: 'Фотография, Прогулка, Искусство',
+                    location: 'Исторический центр',
+                    createdAt: new Date(Date.now() - 86400000).toISOString()
+                },
+                {
+                    id: 'ann_3',
+                    userId: 'user_3',
+                    title: 'Ищу партнера для стартапа',
+                    description: 'Ищу человека с опытом в разработке мобильных приложений для совместной работы над инновационным проектом. У нас уже есть прототип и бизнес-план. Ищем full-stack разработчика или mobile developer.',
+                    category: 'partners',
+                    tags: 'Стартап, IT, Разработка',
+                    location: 'Онлайн / Любой город',
+                    createdAt: new Date(Date.now() - 172800000).toISOString()
+                }
+            ];
+            this.announcements = demoAnnouncements;
+            localStorage.setItem('vaibu_announcements', JSON.stringify(this.announcements));
+        }
+    }
+
+    loadAnnouncements() {
+        this.renderAnnouncements('all', this.announcements);
+        this.filterAnnouncements('all');
+    }
+
+    renderAnnouncements(category, announcements) {
+        const container = document.getElementById(category + '-announcements');
+        if (!container) return;
+
+        const announcementsWithUsers = announcements.map(announcement => {
+            const user = this.users.find(u => u.id === announcement.userId);
+            return {
+                ...announcement,
+                user: user ? {
+                    username: user.username,
+                    avatar: user.avatar,
+                    age: user.age,
+                    bio: user.bio
+                } : null
+            };
+        });
+
+        container.innerHTML = announcementsWithUsers.map(announcement => `
+            <div class="announcement-card" onclick="vaibuApp.showAnnouncementDetail('${announcement.id}')">
+                <div class="announcement-header">
+                    <div class="announcement-user-avatar" 
+                         style="${announcement.user.avatar ? `background-image: url(${announcement.user.avatar})` : ''}"
+                         onclick="event.stopPropagation(); vaibuApp.showUserProfile('${announcement.userId}')">
+                        ${!announcement.user.avatar ? announcement.user.username.charAt(0).toUpperCase() : ''}
+                    </div>
+                    <div class="announcement-user-info">
+                        <h4>${announcement.user.username}</h4>
+                        <div class="user-age">${announcement.user.age ? announcement.user.age + ' лет' : ''}</div>
+                    </div>
+                </div>
+                <div class="announcement-info">
+                    <h3>${announcement.title}</h3>
+                    <p>${announcement.description.length > 150 ? announcement.description.substring(0, 150) + '...' : announcement.description}</p>
+                    ${announcement.tags ? `
+                        <div class="tags">
+                            ${announcement.tags.split(',').map(tag => `
+                                <span class="tag">#${tag.trim()}</span>
+                            `).join('')}
+                        </div>
+                    ` : ''}
+                    <div class="announcement-meta">
+                        <span><i class="fas fa-map-marker-alt"></i> ${announcement.location || 'Не указано'}</span>
+                        <span><i class="fas fa-clock"></i> ${new Date(announcement.createdAt).toLocaleDateString()}</span>
+                        <span><i class="fas fa-tag"></i> ${this.getCategoryName(announcement.category)}</span>
+                    </div>
+                    
+                    <div class="announcement-actions">
+                        ${announcement.userId === this.currentUser.id ? `
+                            <button class="btn btn-success btn-small" onclick="event.stopPropagation(); vaibuApp.editAnnouncement('${announcement.id}')">
+                                <i class="fas fa-edit"></i> Редактировать
+                            </button>
+                        ` : `
+                            <button class="btn btn-secondary btn-small" onclick="event.stopPropagation(); vaibuApp.startChatFromAnnouncement('${announcement.userId}')">
+                                <i class="fas fa-comment"></i> Написать
+                            </button>
+                        `}
+                    </div>
+                </div>
+            </div>
+        `).join('');
+
+        if (announcements.length === 0) {
+            container.innerHTML = '<p style="text-align: center; color: #666; font-style: italic; padding: 40px;">Объявления не найдены</p>';
+        }
+    }
+
+    showAnnouncementDetail(announcementId) {
+        const announcement = this.announcements.find(a => a.id === announcementId);
+        if (!announcement) return;
+
+        const user = this.users.find(u => u.id === announcement.userId);
+        
+        document.getElementById('announcement-detail-title').textContent = announcement.title;
+        
+        const content = document.getElementById('announcement-detail-content');
+        content.innerHTML = `
+            <div class="announcement-header" style="margin-bottom: 25px;">
+                <div class="announcement-user-avatar" 
+                     style="${user.avatar ? `background-image: url(${user.avatar})` : ''}"
+                     onclick="vaibuApp.showUserProfile('${user.id}')">
+                    ${!user.avatar ? user.username.charAt(0).toUpperCase() : ''}
+                </div>
+                <div class="announcement-user-info">
+                    <h4>${user.username}</h4>
+                    <div class="user-age">${user.age ? user.age + ' лет' : ''}</div>
+                    <p style="color: #666; margin-top: 5px;">${user.bio || 'Информация о себе не указана'}</p>
+                </div>
+            </div>
+            
+            <div style="margin-bottom: 20px;">
+                <h4 style="color: var(--primary-color); margin-bottom: 12px;">Описание</h4>
+                <p style="line-height: 1.7; color: #555; white-space: pre-wrap;">${announcement.description}</p>
+            </div>
+            
+            ${announcement.tags ? `
+                <div style="margin-bottom: 20px;">
+                    <h4 style="color: var(--primary-color); margin-bottom: 12px;">Теги</h4>
+                    <div class="tags">
+                        ${announcement.tags.split(',').map(tag => `
+                            <span class="tag">#${tag.trim()}</span>
+                        `).join('')}
+                    </div>
+                </div>
+            ` : ''}
+            
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 15px; margin-bottom: 25px;">
+                <div style="background: #f8f9fa; padding: 15px; border-radius: 10px; text-align: center;">
+                    <i class="fas fa-tag" style="color: var(--primary-color); font-size: 1.3em; margin-bottom: 8px;"></i>
+                    <div style="font-weight: 600; color: var(--primary-color); font-size: 0.9em;">Категория</div>
+                    <div style="font-size: 0.9em;">${this.getCategoryName(announcement.category)}</div>
+                </div>
+                <div style="background: #f8f9fa; padding: 15px; border-radius: 10px; text-align: center;">
+                    <i class="fas fa-map-marker-alt" style="color: var(--accent-color); font-size: 1.3em; margin-bottom: 8px;"></i>
+                    <div style="font-weight: 600; color: var(--accent-color); font-size: 0.9em;">Место встречи</div>
+                    <div style="font-size: 0.9em;">${announcement.location || 'Не указано'}</div>
+                </div>
+                <div style="background: #f8f9fa; padding: 15px; border-radius: 10px; text-align: center;">
+                    <i class="fas fa-clock" style="color: var(--secondary-color); font-size: 1.3em; margin-bottom: 8px;"></i>
+                    <div style="font-weight: 600; color: var(--secondary-color); font-size: 0.9em;">Опубликовано</div>
+                    <div style="font-size: 0.9em;">${new Date(announcement.createdAt).toLocaleDateString()}</div>
+                </div>
+            </div>
+            
+            <div class="announcement-actions" style="justify-content: center; gap: 15px;">
+                ${announcement.userId === this.currentUser.id ? `
+                    <button class="btn btn-success" onclick="vaibuApp.editAnnouncement('${announcement.id}')">
+                        <i class="fas fa-edit"></i> Редактировать
+                    </button>
+                    <button class="btn btn-danger" onclick="vaibuApp.deleteAnnouncementDirect('${announcement.id}')">
+                        <i class="fas fa-trash"></i> Удалить
+                    </button>
+                ` : `
+                    <button class="btn btn-secondary" onclick="vaibuApp.startChatFromAnnouncement('${announcement.userId}')">
+                        <i class="fas fa-comment"></i> Начать общение
+                    </button>
+                    <button class="btn" onclick="vaibuApp.showUserProfile('${announcement.userId}')">
+                        <i class="fas fa-user"></i> Профиль автора
+                    </button>
+                `}
+            </div>
+        `;
+        
+        document.getElementById('announcement-detail-modal').style.display = 'block';
+    }
+
+    editAnnouncement(announcementId) {
+        const announcement = this.announcements.find(a => a.id === announcementId);
+        if (!announcement) return;
+
+        document.getElementById('edit-announcement-id').value = announcement.id;
+        document.getElementById('edit-announcement-title').value = announcement.title;
+        document.getElementById('edit-announcement-description').value = announcement.description;
+        document.getElementById('edit-announcement-category').value = announcement.category;
+        document.getElementById('edit-announcement-tags').value = announcement.tags || '';
+        document.getElementById('edit-announcement-location').value = announcement.location || '';
+
+        // Закрываем предыдущие модальные окна
+        document.getElementById('announcement-detail-modal').style.display = 'none';
+        document.getElementById('edit-announcement-modal').style.display = 'block';
+    }
+
+    updateAnnouncement() {
+        const announcementId = document.getElementById('edit-announcement-id').value;
+        const announcementIndex = this.announcements.findIndex(a => a.id === announcementId);
+        
+        if (announcementIndex === -1) return;
+
+        const formData = {
+            title: document.getElementById('edit-announcement-title').value,
+            description: document.getElementById('edit-announcement-description').value,
+            category: document.getElementById('edit-announcement-category').value,
+            tags: document.getElementById('edit-announcement-tags').value,
+            location: document.getElementById('edit-announcement-location').value
+        };
+
+        if (!formData.title || !formData.description || !formData.category) {
+            alert('Пожалуйста, заполните все обязательные поля');
+            return;
+        }
+
+        this.announcements[announcementIndex] = {
+            ...this.announcements[announcementIndex],
+            ...formData,
+            updatedAt: new Date().toISOString()
+        };
+
+        localStorage.setItem('vaibu_announcements', JSON.stringify(this.announcements));
+        
+        document.getElementById('edit-announcement-modal').style.display = 'none';
+        this.loadAnnouncements();
+        alert('Объявление успешно обновлено!');
+    }
+
+    deleteAnnouncement() {
+        const announcementId = document.getElementById('edit-announcement-id').value;
+        this.deleteAnnouncementDirect(announcementId);
+    }
+
+    deleteAnnouncementDirect(announcementId) {
+        if (!confirm('Вы уверены, что хотите удалить это объявление?')) return;
+
+        this.announcements = this.announcements.filter(a => a.id !== announcementId);
+        localStorage.setItem('vaibu_announcements', JSON.stringify(this.announcements));
+        
+        // Закрываем все модальные окна
+        document.getElementById('edit-announcement-modal').style.display = 'none';
+        document.getElementById('announcement-detail-modal').style.display = 'none';
+        
+        this.loadAnnouncements();
+        alert('Объявление успешно удалено!');
+    }
+
+    startChatFromAnnouncement(userId) {
+        // Закрываем текущие модальные окна
+        document.getElementById('announcement-detail-modal').style.display = 'none';
+        document.getElementById('user-profile-modal').style.display = 'none';
+        
+        this.showMessengerModal();
+        setTimeout(() => {
+            this.startChat(userId);
+        }, 100);
+    }
+
+    filterAnnouncements(category) {
+        let filteredAnnouncements = this.announcements;
+        
+        if (category !== 'all') {
+            filteredAnnouncements = this.announcements.filter(ann => ann.category === category);
+        }
+        
+        this.renderAnnouncements(category, filteredAnnouncements);
+    }
+
+    searchInAnnouncements() {
+        const query = document.getElementById('announcements-search-input').value.toLowerCase().trim();
+        
+        if (!query) {
+            this.loadAnnouncements();
+            return;
+        }
+
+        const results = this.announcements.filter(announcement => {
+            return announcement.title.toLowerCase().includes(query) ||
+                   announcement.description.toLowerCase().includes(query) ||
+                   (announcement.tags && announcement.tags.toLowerCase().includes(query)) ||
+                   (announcement.location && announcement.location.toLowerCase().includes(query));
+        });
+
+        // Показываем результаты во всех вкладках
+        ['all', 'friends', 'events', 'partners', 'work', 'learning'].forEach(category => {
+            this.renderAnnouncements(category, results);
+        });
+    }
+
+    searchAnnouncements() {
+        const query = document.getElementById('search-query').value.toLowerCase();
+        const category = document.getElementById('search-category').value;
+        const location = document.getElementById('search-location').value.toLowerCase();
+
+        let results = this.announcements.filter(announcement => {
+            const matchesQuery = !query || 
+                announcement.title.toLowerCase().includes(query) ||
+                announcement.description.toLowerCase().includes(query) ||
+                (announcement.tags && announcement.tags.toLowerCase().includes(query));
+            
+            const matchesCategory = !category || announcement.category === category;
+            const matchesLocation = !location || 
+                (announcement.location && announcement.location.toLowerCase().includes(location));
+            
+            return matchesQuery && matchesCategory && matchesLocation;
+        });
+
+        this.renderAnnouncements('all', results);
+        
+        // Активируем вкладку "Все"
+        document.querySelectorAll('.tab-button').forEach(btn => btn.classList.remove('active'));
+        document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+        document.querySelector('.tab-button[data-tab="tab-all"]').classList.add('active');
+        document.getElementById('tab-all').classList.add('active');
+    }
+
+    showCreateAnnouncementModal() {
+        if (!this.currentUser) {
+            alert('Пожалуйста, войдите в систему');
+            return;
+        }
+        document.getElementById('create-announcement-modal').style.display = 'block';
+    }
+
+    createAnnouncement() {
+        const formData = {
+            title: document.getElementById('announcement-title').value,
+            description: document.getElementById('announcement-description').value,
+            category: document.getElementById('announcement-category').value,
+            tags: document.getElementById('announcement-tags').value,
+            location: document.getElementById('announcement-location').value
+        };
+
+        if (!formData.title || !formData.description || !formData.category) {
+            alert('Пожалуйста, заполните все обязательные поля');
+            return;
+        }
+
+        const announcement = {
+            id: 'ann_' + Date.now(),
+            userId: this.currentUser.id,
+            ...formData,
+            createdAt: new Date().toISOString()
+        };
+
+        this.announcements.unshift(announcement);
+        localStorage.setItem('vaibu_announcements', JSON.stringify(this.announcements));
+
+        document.getElementById('create-announcement-modal').style.display = 'none';
+        document.getElementById('announcement-form').reset();
+        this.loadAnnouncements();
+        
+        alert('Объявление успешно создано!');
+    }
+
+    showProfileModal() {
+        if (!this.currentUser) return;
+
+        document.getElementById('profile-username').textContent = this.currentUser.username;
+        document.getElementById('profile-age').textContent = this.currentUser.age ? 
+            `${this.currentUser.age} лет` : 'Возраст не указан';
+        document.getElementById('profile-bio').textContent = this.currentUser.bio || 
+            'Информация о себе не указана';
+
+        const avatar = document.getElementById('profile-avatar');
+        this.updateAvatarDisplay(avatar, this.currentUser);
+
+        document.getElementById('edit-age').value = this.currentUser.age || '';
+        document.getElementById('edit-bio').value = this.currentUser.bio || '';
+
+        this.loadUserAnnouncements();
+        document.getElementById('profile-modal').style.display = 'block';
+    }
+
+    loadUserAnnouncements() {
+        const userAnnouncements = this.announcements.filter(a => a.userId === this.currentUser.id);
+        const container = document.getElementById('user-announcements');
+        
+        container.innerHTML = userAnnouncements.length > 0 ? 
+            userAnnouncements.map(announcement => `
+                <div class="announcement-card" onclick="vaibuApp.showAnnouncementDetail('${announcement.id}')">
+                    <h3>${announcement.title}</h3>
+                    <p>${announcement.description.length > 100 ? announcement.description.substring(0, 100) + '...' : announcement.description}</p>
+                    <div class="announcement-meta">
+                        <span><i class="fas fa-map-marker-alt"></i> ${announcement.location || 'Не указано'}</span>
+                        <span><i class="fas fa-clock"></i> ${new Date(announcement.createdAt).toLocaleDateString()}</span>
+                        <span><i class="fas fa-tag"></i> ${this.getCategoryName(announcement.category)}</span>
+                    </div>
+                    <div class="announcement-actions">
+                        <button class="btn btn-success btn-small" onclick="event.stopPropagation(); vaibuApp.editAnnouncement('${announcement.id}')">
+                            <i class="fas fa-edit"></i> Редактировать
+                        </button>
+                    </div>
+                </div>
+            `).join('') :
+            '<p style="text-align: center; color: #666; font-style: italic; padding: 20px;">У вас пока нет объявлений</p>';
+    }
+
+    async uploadAvatar(file) {
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            this.currentUser.avatar = e.target.result;
+            
+            // Обновляем пользователя в базе
+            const userIndex = this.users.findIndex(u => u.id === this.currentUser.id);
+            if (userIndex !== -1) {
+                this.users[userIndex].avatar = e.target.result;
+                localStorage.setItem('vaibu_users', JSON.stringify(this.users));
+            }
+            
+            localStorage.setItem('vaibu_user', JSON.stringify(this.currentUser));
+            
+            this.updateHeader();
+            this.updateAvatarDisplay(document.getElementById('profile-avatar'), this.currentUser);
+        };
+        reader.readAsDataURL(file);
+    }
+
+    saveProfile() {
+        const age = document.getElementById('edit-age').value;
+        const bio = document.getElementById('edit-bio').value;
+
+        this.currentUser.age = age;
+        this.currentUser.bio = bio;
+
+        // Обновляем в базе
+        const userIndex = this.users.findIndex(u => u.id === this.currentUser.id);
+        if (userIndex !== -1) {
+            this.users[userIndex].age = age;
+            this.users[userIndex].bio = bio;
+            localStorage.setItem('vaibu_users', JSON.stringify(this.users));
+        }
+
+        localStorage.setItem('vaibu_user', JSON.stringify(this.currentUser));
+
+        document.getElementById('profile-age').textContent = age ? `${age} лет` : 'Возраст не указан';
+        document.getElementById('profile-bio').textContent = bio || 'Информация о себе не указана';
+
+        alert('Профиль успешно обновлен!');
+    }
+
+    showUserProfile(userId) {
+        const user = this.users.find(u => u.id === userId);
+        if (!user) return;
+
+        document.getElementById('user-profile-username').textContent = user.username;
+        document.getElementById('user-profile-age').textContent = user.age ? 
+            `${user.age} лет` : 'Возраст не указан';
+        document.getElementById('user-profile-bio').textContent = user.bio || 
+            'Информация о себе не указана';
+
+        const avatar = document.getElementById('user-profile-avatar');
+        this.updateAvatarDisplay(avatar, user);
+
+        // Загружаем объявления пользователя
+        const userAnnouncements = this.announcements.filter(a => a.userId === userId);
+        const container = document.getElementById('other-user-announcements');
+        
+        container.innerHTML = userAnnouncements.length > 0 ? 
+            userAnnouncements.map(announcement => `
+                <div class="announcement-card" onclick="vaibuApp.showAnnouncementDetail('${announcement.id}')">
+                    <h3>${announcement.title}</h3>
+                    <p>${announcement.description.length > 100 ? announcement.description.substring(0, 100) + '...' : announcement.description}</p>
+                    <div class="announcement-meta">
+                        <span><i class="fas fa-map-marker-alt"></i> ${announcement.location || 'Не указано'}</span>
+                        <span><i class="fas fa-clock"></i> ${new Date(announcement.createdAt).toLocaleDateString()}</span>
+                    </div>
+                    <div class="announcement-actions">
+                        <button class="btn btn-secondary btn-small" onclick="event.stopPropagation(); vaibuApp.startChatFromAnnouncement('${user.id}')">
+                            <i class="fas fa-comment"></i> Написать сообщение
+                        </button>
+                    </div>
+                </div>
+            `).join('') :
+            '<p style="text-align: center; color: #666; font-style: italic; padding: 20px;">У пользователя пока нет объявлений</p>';
+
+        document.getElementById('user-profile-modal').style.display = 'block';
+    }
+
+    showPremiumModal() {
+        document.getElementById('premium-modal').style.display = 'block';
+    }
+
+    initializeMessenger() {
+        this.renderUsersList();
+        this.updateNotificationBadge();
+    }
+
+    renderUsersList() {
+        const container = document.getElementById('users-list');
+        if (!container) return;
+
+        const otherUsers = this.users.filter(u => u.id !== this.currentUser.id);
+        
+        container.innerHTML = otherUsers.map(user => `
+            <div class="user-item" data-user-id="${user.id}" onclick="vaibuApp.startChat('${user.id}')">
+                <div class="user-avatar-small" 
+                     style="${user.avatar ? `background-image: url(${user.avatar})` : ''}">
+                    ${!user.avatar ? user.username.charAt(0).toUpperCase() : ''}
+                </div>
+                <span>${user.username}</span>
+                <div class="user-status online"></div>
+            </div>
+        `).join('');
+
+        if (otherUsers.length === 0) {
+            container.innerHTML = '<p style="text-align: center; color: #666; font-style: italic; padding: 20px;">Нет других пользователей</p>';
+        }
+    }
+
+    showMessengerModal() {
+        document.getElementById('messenger-modal').style.display = 'block';
+        this.renderUsersList();
+    }
+
+    startChat(userId) {
+        this.currentChat = this.users.find(u => u.id === userId);
+        if (!this.currentChat) return;
+
+        // Убираем активный класс со всех пользователей
+        document.querySelectorAll('.user-item').forEach(item => {
+            item.classList.remove('active');
+        });
+        
+        // Добавляем активный класс текущему пользователю
+        const userItem = document.querySelector(`.user-item[data-user-id="${userId}"]`);
+        if (userItem) {
+            userItem.classList.add('active');
+        }
+
+        const chatHeader = document.querySelector('.chat-header');
+        chatHeader.innerHTML = `
+            <div class="user-avatar-small" 
+                 style="${this.currentChat.avatar ? `background-image: url(${this.currentChat.avatar})` : ''}">
+                ${!this.currentChat.avatar ? this.currentChat.username.charAt(0).toUpperCase() : ''}
+            </div>
+            <div>
+                <h4>${this.currentChat.username}</h4>
+                <div style="font-size: 0.8em; color: #28a745;">online</div>
+            </div>
+        `;
+
+        document.getElementById('message-input').disabled = false;
+        document.getElementById('message-input').placeholder = `Написать ${this.currentChat.username}...`;
+        document.getElementById('send-button').disabled = false;
+
+        this.loadChatHistory();
+    }
+
+    loadChatHistory() {
+        const container = document.getElementById('messages-container');
+        if (!container) return;
+
+        const chatMessages = this.messages.filter(msg => 
+            (msg.senderId === this.currentUser.id && msg.receiverId === this.currentChat.id) ||
+            (msg.senderId === this.currentChat.id && msg.receiverId === this.currentUser.id)
+        ).sort((a, b) => new Date(a.timestamp) - new Date(b.timestamp));
+
+        container.innerHTML = chatMessages.map(msg => {
+            const isOwn = msg.senderId === this.currentUser.id;
+            const sender = this.users.find(u => u.id === msg.senderId);
+            return `
+                <div class="message ${isOwn ? 'own' : 'other'}">
+                    <div class="message-header">
+                        <span class="message-username">${sender.username}</span>
+                        <span class="message-time">${new Date(msg.timestamp).toLocaleTimeString()}</span>
+                    </div>
+                    <div class="message-text">${msg.content}</div>
+                </div>
+            `;
+        }).join('');
+
+        container.scrollTop = container.scrollHeight;
+    }
+
+    sendMessage() {
+        const input = document.getElementById('message-input');
+        const content = input.value.trim();
+        
+        if (!content || !this.currentChat) return;
+
+        const message = {
+            id: 'msg_' + Date.now(),
+            senderId: this.currentUser.id,
+            receiverId: this.currentChat.id,
+            content: content,
+            timestamp: new Date().toISOString(),
+            read: false
+        };
+
+        // Отправляем через WebSocket
+        if (this.isMessengerConnected && this.ws) {
+            this.ws.send(JSON.stringify({
+                type: 'send_message',
+                message: message
+            }));
+        }
+
+        // Локально сохраняем сообщение
+        this.messages.push(message);
+        localStorage.setItem('vaibu_messages', JSON.stringify(this.messages));
+
+        // Добавляем сообщение в чат
+        const container = document.getElementById('messages-container');
+        const messageDiv = document.createElement('div');
+        messageDiv.className = 'message own';
+        messageDiv.innerHTML = `
+            <div class="message-header">
+                <span class="message-username">${this.currentUser.username}</span>
+                <span class="message-time">${new Date().toLocaleTimeString()}</span>
+            </div>
+            <div class="message-text">${content}</div>
+        `;
+        container.appendChild(messageDiv);
+
+        input.value = '';
+        container.scrollTop = container.scrollHeight;
+
+        // Обновляем бейдж уведомлений
+        this.updateNotificationBadge();
+    }
+
+    updateNotificationBadge() {
+        const badge = document.getElementById('message-notification');
+        const unreadCount = this.messages.filter(msg => 
+            msg.receiverId === this.currentUser.id && !msg.read
+        ).length;
+
+        if (unreadCount > 0) {
+            badge.textContent = unreadCount > 9 ? '9+' : unreadCount;
+            badge.style.display = 'flex';
+        } else {
+            badge.style.display = 'none';
+        }
+    }
+
+    getCategoryName(category) {
+        const categories = {
+            'friends': 'Друзья',
+            'partners': 'Партнеры',
+            'work': 'Работа',
+            'events': 'Мероприятия',
+            'learning': 'Обучение'
+        };
+        return categories[category] || category;
+    }
+}
+
+// Инициализация приложения
+document.addEventListener('DOMContentLoaded', () => {
+    window.vaibuApp = new VaibuApp();
+});
+    </script>
+</body>
+</html>
